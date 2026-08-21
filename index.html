@@ -6,329 +6,529 @@
 <title>Document Archive</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 :root {
-  --bg: #f4f6f9;
-  --card: #ffffff;
-  --text: #18202c;
-  --muted: #6d7785;
-  --border: #dfe4eb;
-  --accent: #3563d9;
-  --accent-hover: #284fb8;
-  --danger: #d64545;
-  --toolbar: #eef1f5;
+  --bg: #f4f6f9; --card: #ffffff; --text: #18202c; --muted: #6d7785;
+  --border: #dfe4eb; --accent: #3563d9; --accent-hover: #284fb8;
+  --danger: #d64545; --toolbar: #eef1f5;
 }
 body.dark {
-  --bg: #11151c;
-  --card: #1b222c;
-  --text: #f1f4f8;
-  --muted: #a7b0bd;
-  --border: #333d4a;
-  --accent: #6d8cff;
-  --accent-hover: #5877ec;
-  --danger: #ef6464;
-  --toolbar: #252d38;
+  --bg: #11151c; --card: #1b222c; --text: #f1f4f8; --muted: #a7b0bd;
+  --border: #333d4a; --accent: #6d8cff; --accent-hover: #5877ec;
+  --danger: #ef6464; --toolbar: #252d38;
 }
 body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: Arial, Helvetica, sans-serif;
-  transition: background .2s, color .2s;
+  margin: 0; background: var(--bg); color: var(--text);
+  font-family: Arial, Helvetica, sans-serif; transition: background .2s, color .2s;
 }
-/* NAVBAR */
 header {
-  height: 70px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 28px;
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  height: 70px; background: var(--card); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px; position: sticky; top: 0; z-index: 20;
 }
-.logo {
-  font-size: 21px;
-  font-weight: bold;
-  cursor: pointer;
+.logo { font-size: 21px; font-weight: bold; cursor: pointer; }
+.nav { display: flex; gap: 8px; align-items: center; }
+button { border: 0; cursor: pointer; font-family: inherit; }
+.nav button, .theme-btn {
+  background: transparent; color: var(--text); padding: 10px 13px; border-radius: 8px;
 }
-.nav {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-button {
-  border: 0;
-  cursor: pointer;
-  font-family: inherit;
-}
-.nav button,
-.theme-btn {
-  background: transparent;
-  color: var(--text);
-  padding: 10px 13px;
-  border-radius: 8px;
-}
-.nav button:hover,
-.theme-btn:hover {
-  background: var(--toolbar);
-}
-.primary {
-  background: var(--accent) !important;
-  color: white !important;
-}
-.primary:hover {
-  background: var(--accent-hover) !important;
-}
-.theme-btn {
-  font-size: 18px;
-}
-/* MAIN */
-main {
-  max-width: 1100px;
-  margin: auto;
-  padding: 40px 22px 80px;
-}
-.hero {
-  text-align: center;
-  padding: 40px 0 50px;
-}
-.hero h1 {
-  font-size: 48px;
-  margin: 0 0 12px;
-}
-.hero p {
-  color: var(--muted);
-  font-size: 17px;
-}
-.search {
-  max-width: 700px;
-  margin: 28px auto 0;
-  display: flex;
-  gap: 10px;
-}
+.nav button:hover, .theme-btn:hover { background: var(--toolbar); }
+.primary { background: var(--accent) !important; color: white !important; }
+.primary:hover { background: var(--accent-hover) !important; }
+.theme-btn { font-size: 18px; }
+main { max-width: 1100px; margin: auto; padding: 40px 22px 80px; }
+.hero { text-align: center; padding: 40px 0 50px; }
+.hero h1 { font-size: 48px; margin: 0 0 12px; }
+.hero p { color: var(--muted); font-size: 17px; }
+.search { max-width: 700px; margin: 28px auto 0; display: flex; gap: 10px; }
 .search input {
-  flex: 1;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--card);
-  color: var(--text);
-  font-size: 16px;
+  flex: 1; padding: 14px; border: 1px solid var(--border); border-radius: 9px;
+  background: var(--card); color: var(--text); font-size: 16px;
 }
-.search button {
-  background: var(--accent);
-  color: white;
-  padding: 0 20px;
-  border-radius: 9px;
-}
-/* DOCUMENT CARDS */
-.section-title {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-}
-.section-title h2 {
-  margin: 0;
-}
-.muted {
-  color: var(--muted);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 18px;
-}
+.search button { background: var(--accent); color: white; padding: 0 20px; border-radius: 9px; }
+.section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.section-title h2 { margin: 0; }
+.muted { color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
 .card {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 13px;
-  padding: 21px;
-  transition: .15s;
+  background: var(--card); border: 1px solid var(--border); border-radius: 13px;
+  padding: 21px; transition: .15s;
 }
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0,0,0,.08);
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.08); }
+.card h3 { margin-top: 0; margin-bottom: 8px; }
+.card p { color: var(--muted); line-height: 1.5; }
+.card-meta { color: var(--muted); font-size: 13px; margin: 15px 0; }
+.small-btn { background: var(--toolbar); color: var(--text); padding: 9px 12px; border-radius: 7px; }
+.small-btn:hover { opacity: .8; }
+.danger { background: var(--danger); color: white; }
+.editor-container { max-width: 900px; margin: auto; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-weight: bold; margin-bottom: 7px; }
+.field input, .field textarea {
+  width: 100%; padding: 13px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--card); color: var(--text);
 }
-.card h3 {
-  margin-top: 0;
-  margin-bottom: 8px;
-}
-.card p {
-  color: var(--muted);
-  line-height: 1.5;
-}
-.card-meta {
-  color: var(--muted);
-  font-size: 13px;
-  margin: 15px 0;
-}
-.small-btn {
-  background: var(--toolbar);
-  color: var(--text);
-  padding: 9px 12px;
-  border-radius: 7px;
-}
-.small-btn:hover {
-  opacity: .8;
-}
-.danger {
-  background: var(--danger);
-  color: white;
-}
-/* EDITOR */
-.editor-container {
-  max-width: 900px;
-  margin: auto;
-}
-.field {
-  margin-bottom: 18px;
-}
-.field label {
-  display: block;
-  font-weight: bold;
-  margin-bottom: 7px;
-}
-.field input,
-.field textarea {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--text);
-}
-.field textarea {
-  min-height: 100px;
-  resize: vertical;
-}
+.field textarea { min-height: 100px; resize: vertical; }
 .toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  background: var(--toolbar);
-  padding: 9px;
-  border: 1px solid var(--border);
-  border-radius: 9px 9px 0 0;
+  display: flex; flex-wrap: wrap; gap: 5px; background: var(--toolbar);
+  padding: 9px; border: 1px solid var(--border); border-radius: 9px 9px 0 0;
 }
 .toolbar button {
-  background: var(--card);
-  color: var(--text);
-  border: 1px solid var(--border);
-  padding: 7px 10px;
-  border-radius: 6px;
+  background: var(--card); color: var(--text); border: 1px solid var(--border);
+  padding: 7px 10px; border-radius: 6px;
 }
 .editor {
-  min-height: 430px;
-  padding: 20px;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-top: 0;
-  outline: none;
-  line-height: 1.7;
+  min-height: 430px; padding: 20px; background: var(--card);
+  border: 1px solid var(--border); border-top: 0; outline: none; line-height: 1.7;
 }
-.editor img,
-.reader img {
-  max-width: 100%;
-  height: auto;
-  border-radius: 8px;
-}
-.action-row {
-  display: flex;
-  gap: 10px;
-  margin-top: 18px;
-}
-.save {
-  background: var(--accent);
-  color: white;
-  padding: 11px 17px;
-  border-radius: 8px;
-}
-.cancel {
-  background: var(--toolbar);
-  color: var(--text);
-  padding: 11px 17px;
-  border-radius: 8px;
-}
-/* READER */
+.editor img, .reader img { max-width: 100%; height: auto; border-radius: 8px; }
+.action-row { display: flex; gap: 10px; margin-top: 18px; }
+.save { background: var(--accent); color: white; padding: 11px 17px; border-radius: 8px; }
+.cancel { background: var(--toolbar); color: var(--text); padding: 11px 17px; border-radius: 8px; }
 .reader {
-  max-width: 850px;
-  margin: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 40px;
+  max-width: 850px; margin: auto; background: var(--card);
+  border: 1px solid var(--border); border-radius: 14px; padding: 40px;
 }
-.reader h1 {
-  font-size: 42px;
-  margin-bottom: 8px;
-}
-.reader-description {
-  color: var(--muted);
-  font-size: 17px;
-}
-.reader-content {
-  margin-top: 30px;
-  line-height: 1.8;
-  font-size: 17px;
-}
-/* MODAL */
+.reader h1 { font-size: 42px; margin-bottom: 8px; }
+.reader-description { color: var(--muted); font-size: 17px; }
+.reader-content { margin-top: 30px; line-height: 1.8; font-size: 17px; }
 .modal-bg {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  z-index: 100;
+  position: fixed; inset: 0; background: rgba(0,0,0,.5);
+  display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 100;
 }
 .modal {
-  width: 100%;
-  max-width: 420px;
-  background: var(--card);
-  border-radius: 14px;
-  padding: 25px;
-  box-shadow: 0 15px 50px rgba(0,0,0,.2);
+  width: 100%; max-width: 420px; background: var(--card); border-radius: 14px;
+  padding: 25px; box-shadow: 0 15px 50px rgba(0,0,0,.2);
 }
-.modal h2 {
-  margin-top: 0;
-}
+.modal h2 { margin-top: 0; }
 .modal input {
-  width: 100%;
-  padding: 13px;
-  margin: 10px 0;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--text);
+  width: 100%; padding: 13px; margin: 10px 0; border: 1px solid var(--border);
+  border-radius: 8px; background: var(--card); color: var(--text);
 }
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 12px;
-}
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .empty {
-  text-align: center;
-  padding: 50px;
-  background: var(--card);
-  border: 1px dashed var(--border);
-  border-radius: 12px;
-  color: var(--muted);
+  text-align: center; padding: 50px; background: var(--card);
+  border: 1px dashed var(--border); border-radius: 12px; color: var(--muted);
 }
-/* MOBILE */
 @media(max-width:700px) {
-  header {
-    height: auto;
-    padding: 14px;
-    flex-wrap: wrap;
-    gap: 10px;
+  header { height: auto; padding: 14px; flex-wrap: wrap; gap: 10px; }
+  .nav { flex-wrap: wrap; }
+  .hero h1 { font-size: 36px; }
+  .search { flex-direction: column; }
+  .search button { padding: 12px; }
+  .reader { padding: 22px; }
+  .reader h1 { font-size: 32px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" onclick="home()">📚 Document Archive</div>
+  <div class="nav">
+    <button onclick="home()">Documents</button>
+    <button class="primary" onclick="createDocument()">Create Document</button>
+    <button onclick="adminLogin()">Admin</button>
+    <button class="theme-btn" onclick="toggleTheme()" id="themeButton">🌙</button>
+  </div>
+</header>
+<main id="app">
+  <div style="text-align:center; padding: 80px 20px; color: #666;">
+    Loading...
+  </div>
+</main>
+
+<script>
+/* ==============================
+   SUPABASE SETUP
+============================== */
+const SUPABASE_URL = "https://nssrxrtbkhebaaupzlba.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zc3J4cnRia2hlYmFhdXB6bGJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTY5NjEsImV4cCI6MjEwMjgzMjk2MX0.wmr1aUHGtZLhRgDPv7GcJrPmc6HkIBmnjqTW6y6p8Xs";
+
+let supabase = null;
+
+try {
+  if (window.supabase && window.supabase.createClient) {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } else if (window.supabase) {
+    const { createClient } = window.supabase;
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } else {
+    throw new Error("Supabase library did not load");
   }
-  .nav {
-    flex-wrap:
+} catch (err) {
+  console.error(err);
+  document.getElementById("app").innerHTML = `
+    <div style="text-align:center; padding:80px 20px; color:#d64545;">
+      <h2>Could not load Supabase</h2>
+      <p>${err.message}</p>
+      <p>Please check your internet connection and try again.</p>
+    </div>
+  `;
+}
+
+/* ==============================
+   SETTINGS
+============================== */
+const ADMIN_CODE = "58310472";
+let documents = [];
+
+/* ==============================
+   LOAD FROM SUPABASE
+============================== */
+async function loadDocuments() {
+  if (!supabase) return;
+  const { data, error } = await supabase
+    .from("documents")
+    .select("*")
+    .order("updated", { ascending: false });
+
+  if (error) {
+    console.error("Load error:", error);
+    alert("Could not load documents: " + error.message);
+    documents = [];
+    return;
+  }
+  documents = data || [];
+}
+
+/* ==============================
+   HOME
+============================== */
+async function home() {
+  document.getElementById("app").innerHTML = `
+    <section class="hero">
+      <h1>Document Archive</h1>
+      <p>Search, create, and explore documents.</p>
+      <div class="search">
+        <input id="searchBox" placeholder="Search documents..." oninput="searchDocuments()">
+        <button onclick="searchDocuments()">Search</button>
+      </div>
+    </section>
+    <section>
+      <div class="section-title">
+        <h2>Documents</h2>
+        <span class="muted" id="documentCount"></span>
+      </div>
+      <div id="documentList"></div>
+    </section>
+  `;
+  await loadDocuments();
+  searchDocuments();
+}
+
+/* ==============================
+   SEARCH
+============================== */
+function searchDocuments() {
+  const search = document.getElementById("searchBox")?.value.toLowerCase().trim() || "";
+  const results = documents.filter(doc => {
+    return (
+      (doc.title || "").toLowerCase().includes(search) ||
+      (doc.description || "").toLowerCase().includes(search) ||
+      (doc.author || "").toLowerCase().includes(search) ||
+      (doc.content || "").replace(/<[^>]*>/g, "").toLowerCase().includes(search)
+    );
+  });
+  const list = document.getElementById("documentList");
+  if (!list) return;
+
+  document.getElementById("documentCount").textContent =
+    `${results.length} document${results.length === 1 ? "" : "s"}`;
+
+  if (results.length === 0) {
+    list.innerHTML = `
+      <div class="empty">
+        <h3>No documents found</h3>
+        <p>Try another search or create a new document.</p>
+      </div>
+    `;
+    return;
+  }
+
+  list.innerHTML = `
+    <div class="grid">
+      ${results.map(doc => `
+        <article class="card">
+          <h3>📄 ${escapeHTML(doc.title)}</h3>
+          <p>${escapeHTML(doc.description || "No description.")}</p>
+          <div class="card-meta">
+            ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+            Updated ${formatDate(doc.updated)}
+          </div>
+          <button class="small-btn" onclick="readDocument('${doc.id}')">Read</button>
+        </article>
+      `).join("")}
+    </div>
+  `;
+}
+
+/* ==============================
+   CREATE / EDIT
+============================== */
+function createDocument(existingID = null) {
+  const existing = documents.find(d => d.id === existingID);
+  document.getElementById("app").innerHTML = `
+    <div class="editor-container">
+      <h2>${existing ? "Edit Document" : "Create Document"}</h2>
+      <div class="field">
+        <label>Title</label>
+        <input id="title" maxlength="150" value="${existing ? escapeAttribute(existing.title) : ""}" placeholder="Document title">
+      </div>
+      <div class="field">
+        <label>Description</label>
+        <textarea id="description" maxlength="500" placeholder="What is this document about?">${existing ? escapeHTML(existing.description) : ""}</textarea>
+      </div>
+      <div class="field">
+        <label>Author</label>
+        <input id="author" maxlength="100" value="${existing ? escapeAttribute(existing.author) : ""}" placeholder="Your name or Anonymous">
+      </div>
+      <div class="toolbar">
+        <button onclick="format('bold')"><b>B</b></button>
+        <button onclick="format('italic')"><i>I</i></button>
+        <button onclick="format('underline')"><u>U</u></button>
+        <button onclick="format('formatBlock','h2')">H2</button>
+        <button onclick="format('formatBlock','h3')">H3</button>
+        <button onclick="format('insertUnorderedList')">• List</button>
+        <button onclick="format('insertOrderedList')">1. List</button>
+        <button onclick="format('justifyLeft')">Left</button>
+        <button onclick="format('justifyCenter')">Center</button>
+        <button onclick="addLink()">🔗 Link</button>
+        <button onclick="addImage()">🖼️ Image</button>
+        <button onclick="format('undo')">↶</button>
+        <button onclick="format('redo')">↷</button>
+      </div>
+      <div id="editor" class="editor" contenteditable="true" spellcheck="true">
+        ${existing ? existing.content : "<p>Start writing here...</p>"}
+      </div>
+      <div class="action-row">
+        <button class="save" onclick="saveDocument('${existingID || ""}')">Save Document</button>
+        <button class="cancel" onclick="home()">Cancel</button>
+      </div>
+    </div>
+  `;
+}
+
+function format(command, value = null) {
+  document.getElementById("editor").focus();
+  document.execCommand(command, false, value);
+}
+
+function addLink() {
+  const url = prompt("Enter the website URL:");
+  if (!url) return;
+  format("createLink", url);
+}
+
+function addImage() {
+  const url = prompt("Paste an image URL:");
+  if (!url) return;
+  format("insertImage", url);
+}
+
+/* ==============================
+   SAVE
+============================== */
+async function saveDocument(id) {
+  if (!supabase) {
+    alert("Supabase is not connected");
+    return;
+  }
+
+  const title = document.getElementById("title").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const author = document.getElementById("author").value.trim() || "Anonymous";
+  const content = document.getElementById("editor").innerHTML;
+
+  if (!title) {
+    alert("Please enter a title.");
+    return;
+  }
+
+  const now = Date.now();
+
+  if (id) {
+    const { error } = await supabase
+      .from("documents")
+      .update({ title, description, author, content, updated: now })
+      .eq("id", id);
+
+    if (error) {
+      alert("Save failed: " + error.message);
+      return;
+    }
+  } else {
+    const newId = Date.now().toString() + Math.random().toString(36).substring(2);
+
+    const { error } = await supabase
+      .from("documents")
+      .insert({
+        id: newId,
+        title,
+        description,
+        author,
+        content,
+        created: now,
+        updated: now
+      });
+
+    if (error) {
+      alert("Save failed: " + error.message);
+      return;
+    }
+  }
+
+  alert("Document saved!");
+  home();
+}
+
+/* ==============================
+   READ
+============================== */
+function readDocument(id) {
+  const doc = documents.find(d => d.id === id);
+  if (!doc) {
+    alert("Document not found.");
+    return;
+  }
+  document.getElementById("app").innerHTML = `
+    <article class="reader">
+      <button class="cancel" onclick="home()">← Back</button>
+      <h1>${escapeHTML(doc.title)}</h1>
+      <div class="reader-description">${escapeHTML(doc.description)}</div>
+      <div class="card-meta">
+        ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+        Updated ${formatDate(doc.updated)}
+      </div>
+      <hr>
+      <div class="reader-content">${doc.content}</div>
+    </article>
+  `;
+}
+
+/* ==============================
+   ADMIN
+============================== */
+function adminLogin() {
+  document.body.insertAdjacentHTML("beforeend", `
+    <div class="modal-bg" id="adminModal">
+      <div class="modal">
+        <h2>🔐 Admin Panel</h2>
+        <p class="muted">Enter the 8-digit administrator code.</p>
+        <input id="adminCodeInput" type="password" inputmode="numeric" maxlength="8" placeholder="8-digit code">
+        <div class="modal-actions">
+          <button class="cancel" onclick="closeAdmin()">Cancel</button>
+          <button class="save" onclick="checkAdmin()">Login</button>
+        </div>
+      </div>
+    </div>
+  `);
+  document.getElementById("adminCodeInput").focus();
+}
+
+function checkAdmin() {
+  const code = document.getElementById("adminCodeInput").value;
+  if (code === ADMIN_CODE) {
+    closeAdmin();
+    adminPanel();
+  } else {
+    alert("Incorrect admin code.");
+  }
+}
+
+function closeAdmin() {
+  const modal = document.getElementById("adminModal");
+  if (modal) modal.remove();
+}
+
+async function adminPanel() {
+  await loadDocuments();
+  document.getElementById("app").innerHTML = `
+    <div>
+      <div class="section-title">
+        <div>
+          <h2>Admin Panel</h2>
+          <span class="muted">Manage all documents</span>
+        </div>
+        <button class="cancel" onclick="home()">Exit</button>
+      </div>
+      ${
+        documents.length === 0
+        ? `<div class="empty"><h3>No documents</h3><p>There aren't any documents yet.</p></div>`
+        : `<div class="grid">
+            ${documents.map(doc => `
+              <article class="card">
+                <h3>📄 ${escapeHTML(doc.title)}</h3>
+                <p>${escapeHTML(doc.description || "No description.")}</p>
+                <div class="card-meta">
+                  ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+                  Updated ${formatDate(doc.updated)}
+                </div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="small-btn" onclick="readDocument('${doc.id}')">Read</button>
+                  <button class="small-btn" onclick="createDocument('${doc.id}')">Edit</button>
+                  <button class="small-btn danger" onclick="deleteDocument('${doc.id}')">Delete</button>
+                </div>
+              </article>
+            `).join("")}
+          </div>`
+      }
+    </div>
+  `;
+}
+
+async function deleteDocument(id) {
+  const doc = documents.find(d => d.id === id);
+  if (!doc) return;
+  if (confirm(`Delete "${doc.title}"? This cannot be undone.`)) {
+    const { error } = await supabase.from("documents").delete().eq("id", id);
+    if (error) {
+      alert("Delete failed: " + error.message);
+      return;
+    }
+    adminPanel();
+  }
+}
+
+/* ==============================
+   THEME
+============================== */
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  const dark = document.body.classList.contains("dark");
+  localStorage.setItem("document_archive_theme", dark ? "dark" : "light");
+  document.getElementById("themeButton").textContent = dark ? "☀️" : "🌙";
+}
+
+/* ==============================
+   HELPERS
+============================== */
+function formatDate(date) {
+  return new Date(date).toLocaleDateString(undefined, {
+    year: "numeric", month: "short", day: "numeric"
+  });
+}
+function escapeHTML(text) {
+  const div = document.createElement("div");
+  div.textContent = text || "";
+  return div.innerHTML;
+}
+function escapeAttribute(text) {
+  return escapeHTML(text).replace(/"/g, "&quot;");
+}
+
+/* ==============================
+   START
+============================== */
+if (localStorage.getItem("document_archive_theme") === "dark") {
+  document.body.classList.add("dark");
+  document.getElementById("themeButton").textContent = "☀️";
+}
+
+if (supabase) {
+  home();
+} else {
+  // already showed error message
+}
+</script>
+</body>
+</html>
