@@ -1,511 +1,1152 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Document Archive</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-* { box-sizing: border-box; }
 :root {
-  --bg: #f4f6f9; --card: #ffffff; --text: #18202c; --muted: #6d7785;
-  --border: #dfe4eb; --accent: #3563d9; --accent-hover: #284fb8;
-  --danger: #d64545; --toolbar: #eef1f5;
+    --bg: #f5f7fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #687386;
+    --border: #e1e6ef;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger: #dc2626;
+    --shadow: 0 10px 30px rgba(20, 30, 50, .08);
 }
-body.dark {
-  --bg: #11151c; --card: #1b222c; --text: #f1f4f8; --muted: #a7b0bd;
-  --border: #333d4a; --accent: #6d8cff; --accent-hover: #5877ec;
-  --danger: #ef6464; --toolbar: #252d38;
+
+.dark {
+    --bg: #10141c;
+    --card: #171d27;
+    --text: #f1f5f9;
+    --muted: #9aa6b6;
+    --border: #2a3341;
+    --primary: #4f8cff;
+    --primary-hover: #3978ec;
+    --danger: #ef4444;
+    --shadow: 0 10px 30px rgba(0,0,0,.25);
 }
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-  margin: 0; background: var(--bg); color: var(--text);
-  font-family: Arial, Helvetica, sans-serif; transition: background .2s, color .2s;
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    transition: background .2s, color .2s;
 }
+
 header {
-  height: 70px; background: var(--card); border-bottom: 1px solid var(--border);
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 28px; position: sticky; top: 0; z-index: 20;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
 }
-.logo { font-size: 21px; font-weight: bold; cursor: pointer; }
-.nav { display: flex; gap: 8px; align-items: center; }
-button { border: 0; cursor: pointer; font-family: inherit; }
-.nav button, .theme-btn {
-  background: transparent; color: var(--text); padding: 10px 13px; border-radius: 8px;
+
+.nav {
+    max-width: 1150px;
+    margin: auto;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
 }
-.nav button:hover, .theme-btn:hover { background: var(--toolbar); }
-.primary { background: var(--accent) !important; color: white !important; }
-.primary:hover { background: var(--accent-hover) !important; }
-.theme-btn { font-size: 18px; }
-main { max-width: 1100px; margin: auto; padding: 40px 22px 80px; }
-.hero { text-align: center; padding: 40px 0 50px; }
-.hero h1 { font-size: 48px; margin: 0 0 12px; }
-.hero p { color: var(--muted); font-size: 17px; }
-.search { max-width: 700px; margin: 28px auto 0; display: flex; gap: 10px; }
-.search input {
-  flex: 1; padding: 14px; border: 1px solid var(--border); border-radius: 9px;
-  background: var(--card); color: var(--text); font-size: 16px;
+
+.logo {
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -.4px;
 }
-.search button { background: var(--accent); color: white; padding: 0 20px; border-radius: 9px; }
-.section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
-.section-title h2 { margin: 0; }
-.muted { color: var(--muted); }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-.card {
-  background: var(--card); border: 1px solid var(--border); border-radius: 13px;
-  padding: 21px; transition: .15s;
+
+.logo span {
+    color: var(--primary);
 }
-.card:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(0,0,0,.08); }
-.card h3 { margin-top: 0; margin-bottom: 8px; }
-.card p { color: var(--muted); line-height: 1.5; }
-.card-meta { color: var(--muted); font-size: 13px; margin: 15px 0; }
-.small-btn { background: var(--toolbar); color: var(--text); padding: 9px 12px; border-radius: 7px; }
-.small-btn:hover { opacity: .8; }
-.danger { background: var(--danger); color: white; }
-.editor-container { max-width: 900px; margin: auto; }
-.field { margin-bottom: 18px; }
-.field label { display: block; font-weight: bold; margin-bottom: 7px; }
-.field input, .field textarea {
-  width: 100%; padding: 13px; border: 1px solid var(--border); border-radius: 8px;
-  background: var(--card); color: var(--text);
+
+.nav-buttons {
+    display: flex;
+    gap: 9px;
+    align-items: center;
 }
-.field textarea { min-height: 100px; resize: vertical; }
+
+button {
+    border: none;
+    cursor: pointer;
+    font: inherit;
+}
+
+.btn {
+    padding: 10px 15px;
+    border-radius: 9px;
+    font-weight: 650;
+    transition: .15s;
+}
+
+.btn-primary {
+    background: var(--primary);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: var(--primary-hover);
+}
+
+.btn-secondary {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.btn-danger {
+    background: var(--danger);
+    color: white;
+}
+
+.icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.hero {
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 55px 20px 30px;
+}
+
+.hero h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    margin: 0 0 10px;
+    letter-spacing: -1.8px;
+}
+
+.hero p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 17px;
+}
+
 .toolbar {
-  display: flex; flex-wrap: wrap; gap: 5px; background: var(--toolbar);
-  padding: 9px; border: 1px solid var(--border); border-radius: 9px 9px 0 0;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 10px 20px 25px;
+    display: flex;
+    gap: 12px;
 }
-.toolbar button {
-  background: var(--card); color: var(--text); border: 1px solid var(--border);
-  padding: 7px 10px; border-radius: 6px;
+
+.search {
+    flex: 1;
+    padding: 13px 15px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--text);
+    border-radius: 10px;
+    outline: none;
+    font-size: 15px;
 }
-.editor {
-  min-height: 430px; padding: 20px; background: var(--card);
-  border: 1px solid var(--border); border-top: 0; outline: none; line-height: 1.7;
+
+.search:focus,
+input:focus,
+textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
 }
-.editor img, .reader img { max-width: 100%; height: auto; border-radius: 8px; }
-.action-row { display: flex; gap: 10px; margin-top: 18px; }
-.save { background: var(--accent); color: white; padding: 11px 17px; border-radius: 8px; }
-.cancel { background: var(--toolbar); color: var(--text); padding: 11px 17px; border-radius: 8px; }
-.reader {
-  max-width: 850px; margin: auto; background: var(--card);
-  border: 1px solid var(--border); border-radius: 14px; padding: 40px;
+
+.documents {
+    max-width: 1150px;
+    margin: auto;
+    padding: 0 20px 60px;
 }
-.reader h1 { font-size: 42px; margin-bottom: 8px; }
-.reader-description { color: var(--muted); font-size: 17px; }
-.reader-content { margin-top: 30px; line-height: 1.8; font-size: 17px; }
-.modal-bg {
-  position: fixed; inset: 0; background: rgba(0,0,0,.5);
-  display: flex; justify-content: center; align-items: center; padding: 20px; z-index: 100;
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
 }
-.modal {
-  width: 100%; max-width: 420px; background: var(--card); border-radius: 14px;
-  padding: 25px; box-shadow: 0 15px 50px rgba(0,0,0,.2);
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: var(--shadow);
+    transition: transform .15s, box-shadow .15s;
 }
-.modal h2 { margin-top: 0; }
-.modal input {
-  width: 100%; padding: 13px; margin: 10px 0; border: 1px solid var(--border);
-  border-radius: 8px; background: var(--card); color: var(--text);
+
+.card:hover {
+    transform: translateY(-2px);
 }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+.card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+}
+
+.card p {
+    color: var(--muted);
+    line-height: 1.55;
+}
+
+.meta {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+.card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+}
+
 .empty {
-  text-align: center; padding: 50px; background: var(--card);
-  border: 1px dashed var(--border); border-radius: 12px; color: var(--muted);
+    text-align: center;
+    color: var(--muted);
+    padding: 60px 20px;
 }
-.error-box {
-  text-align: center; padding: 60px 20px; color: #d64545; max-width: 600px; margin: 40px auto;
-  background: #fff5f5; border: 1px solid #fecaca; border-radius: 12px;
+
+.loading {
+    text-align: center;
+    padding: 50px;
+    color: var(--muted);
 }
-@media(max-width:700px) {
-  header { height: auto; padding: 14px; flex-wrap: wrap; gap: 10px; }
-  .nav { flex-wrap: wrap; }
-  .hero h1 { font-size: 36px; }
-  .search { flex-direction: column; }
-  .search button { padding: 12px; }
-  .reader { padding: 22px; }
-  .reader h1 { font-size: 32px; }
+
+.modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.55);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+}
+
+.modal-bg.show {
+    display: flex;
+}
+
+.modal {
+    width: min(700px, 100%);
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 25px 70px rgba(0,0,0,.25);
+}
+
+.modal h2 {
+    margin-top: 0;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 7px;
+}
+
+input,
+textarea {
+    width: 100%;
+    padding: 12px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    outline: none;
+    font: inherit;
+}
+
+textarea {
+    min-height: 220px;
+    resize: vertical;
+}
+
+.modal-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 9px;
+    margin-top: 20px;
+}
+
+.code-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin: 18px 0;
+    text-align: center;
+}
+
+.code {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 5px;
+    margin: 10px 0;
+}
+
+.warning {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.viewer-content {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    color: var(--text);
+}
+
+.notice {
+    padding: 12px 15px;
+    border-radius: 9px;
+    margin-bottom: 15px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+}
+
+.error {
+    color: #ef4444;
+}
+
+.success {
+    color: #16a34a;
+}
+
+@media(max-width: 650px) {
+    .nav {
+        padding: 12px 14px;
+    }
+
+    .logo {
+        font-size: 18px;
+    }
+
+    .btn {
+        padding: 9px 11px;
+    }
+
+    .hero {
+        padding-top: 35px;
+    }
+
+    .toolbar {
+        flex-direction: column;
+    }
 }
 </style>
 </head>
+
 <body>
+
 <header>
-  <div class="logo" onclick="home()">📚 Document Archive</div>
-  <div class="nav">
-    <button onclick="home()">Documents</button>
-    <button class="primary" onclick="createDocument()">Create Document</button>
-    <button onclick="adminLogin()">Admin</button>
-    <button class="theme-btn" onclick="toggleTheme()" id="themeButton">🌙</button>
-  </div>
+    <div class="nav">
+        <div class="logo">
+            Document<span>Archive</span>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="icon-btn" onclick="toggleDarkMode()" title="Dark / Light mode">
+                🌙
+            </button>
+
+            <button class="btn btn-secondary" onclick="openAdmin()">
+                Admin
+            </button>
+
+            <button class="btn btn-primary" onclick="openCreate()">
+                + New Document
+            </button>
+        </div>
+    </div>
 </header>
-<main id="app">
-  <div style="text-align:center; padding: 80px 20px; color: #666;">
-    Loading...
-  </div>
+
+<section class="hero">
+    <h1>Document Archive</h1>
+
+    <p>
+        Create, share and manage documents in one place.
+    </p>
+</section>
+
+<div class="toolbar">
+    <input
+        id="search"
+        class="search"
+        type="search"
+        placeholder="Search documents..."
+        oninput="filterDocuments()"
+    >
+</div>
+
+<main class="documents">
+    <div id="loading" class="loading">
+        Loading documents...
+    </div>
+
+    <div id="documentGrid" class="grid"></div>
+
+    <div id="empty" class="empty" style="display:none;">
+        No documents found.
+    </div>
 </main>
 
-<script>
-const SUPABASE_URL = "https://nssrxrtbkhebaaupzlba.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zc3J4cnRia2hlYmFhdXB6bGJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTY5NjEsImV4cCI6MjEwMjgzMjk2MX0.wmr1aUHGtZLhRgDPv7GcJrPmc6HkIBmnjqTW6y6p8Xs";
+<!-- CREATE MODAL -->
+<div id="createModal" class="modal-bg">
+    <div class="modal">
+        <h2>Create a document</h2>
 
-let supabase = null;
-let documents = [];
-const ADMIN_CODE = "58310472";
+        <div class="form-group">
+            <label>Title</label>
+            <input id="createTitle" maxlength="150">
+        </div>
 
-function showError(title, message) {
-  document.getElementById("app").innerHTML = `
-    <div class="error-box">
-      <h2>${title}</h2>
-      <p>${message}</p>
-      <p style="margin-top:20px; font-size:14px; color:#666;">
-        If this keeps happening, the Supabase project may be paused or the table is not set up correctly.
-      </p>
+        <div class="form-group">
+            <label>Description</label>
+            <input id="createDescription" maxlength="300">
+        </div>
+
+        <div class="form-group">
+            <label>Author</label>
+            <input id="createAuthor" maxlength="100">
+        </div>
+
+        <div class="form-group">
+            <label>Content</label>
+            <textarea id="createContent" spellcheck="true"></textarea>
+        </div>
+
+        <div id="createError" class="error"></div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">
+                Cancel
+            </button>
+
+            <button class="btn btn-primary" onclick="createDocument()">
+                Create Document
+            </button>
+        </div>
     </div>
-  `;
-}
+</div>
 
-try {
-  if (window.supabase && typeof window.supabase.createClient === "function") {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } else if (window.supabase && window.supabase.createClient) {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } else {
-    throw new Error("Supabase library did not load from the internet");
-  }
-} catch (err) {
-  showError("Could not connect to Supabase", err.message);
-}
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal-bg">
+    <div class="modal">
+        <h2>Edit document</h2>
+
+        <div class="form-group">
+            <label>Document ID</label>
+            <input id="editId" type="number">
+        </div>
+
+        <div class="form-group">
+            <label>8-digit edit code</label>
+            <input
+                id="editCode"
+                maxlength="8"
+                inputmode="numeric"
+            >
+        </div>
+
+        <div class="form-group">
+            <label>Title</label>
+            <input id="editTitle">
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <input id="editDescription">
+        </div>
+
+        <div class="form-group">
+            <label>Author</label>
+            <input id="editAuthor">
+        </div>
+
+        <div class="form-group">
+            <label>Content</label>
+            <textarea id="editContent" spellcheck="true"></textarea>
+        </div>
+
+        <div id="editError" class="error"></div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">
+                Cancel
+            </button>
+
+            <button class="btn btn-primary" onclick="saveEdit()">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- VIEW MODAL -->
+<div id="viewModal" class="modal-bg">
+    <div class="modal">
+        <h2 id="viewTitle"></h2>
+
+        <div id="viewMeta" class="meta"></div>
+
+        <hr style="border:0;border-top:1px solid var(--border);margin:20px 0;">
+
+        <div id="viewContent" class="viewer-content"></div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">
+                Close
+            </button>
+
+            <button class="btn btn-primary" onclick="openEditFromViewer()">
+                Edit
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- CODE MODAL -->
+<div id="codeModal" class="modal-bg">
+    <div class="modal">
+        <h2>Document created!</h2>
+
+        <p>Your document has been saved.</p>
+
+        <div class="code-box">
+            <div>Your edit code is:</div>
+
+            <div id="newCode" class="code"></div>
+
+            <div class="warning">
+                Save this code somewhere safe.
+                You need it to edit the document later.
+            </div>
+        </div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-primary" onclick="closeModals()">
+                Done
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="adminModal" class="modal-bg">
+    <div class="modal">
+        <h2>Admin Panel</h2>
+
+        <div class="form-group">
+            <label>Admin code</label>
+
+            <input
+                id="adminCode"
+                type="password"
+                inputmode="numeric"
+                maxlength="8"
+            >
+        </div>
+
+        <div id="adminMessage"></div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">
+                Cancel
+            </button>
+
+            <button class="btn btn-primary" onclick="loginAdmin()">
+                Continue
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div id="adminDashboardModal" class="modal-bg">
+    <div class="modal">
+        <h2>Admin Panel</h2>
+
+        <p class="warning">
+            Select a document below to delete it.
+        </p>
+
+        <div id="adminDocuments"></div>
+
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">
+                Close
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* =========================================================
+   SUPABASE CONFIG
+   ========================================================= */
+
+const SUPABASE_URL =
+    "https://nssrxrtbkhebaaupzlba.supabase.co";
+
+const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_tHDxW7lhx8shhWtuVW85Pw_DrufqOE1";
+
+const supabaseClient =
+    supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY
+    );
+
+/* =========================================================
+   VARIABLES
+   ========================================================= */
+
+let allDocuments = [];
+let selectedDocument = null;
+
+/* =========================================================
+   LOAD DOCUMENTS
+   ========================================================= */
 
 async function loadDocuments() {
-  if (!supabase) return false;
+    document.getElementById("loading").style.display = "block";
 
-  try {
-    const { data, error } = await supabase
-      .from("documents")
-      .select("*")
-      .order("updated", { ascending: false });
+    const { data, error } = await supabaseClient
+        .from("documents")
+        .select("id, created_at, title, description, author, content, updated_at")
+        .order("created_at", { ascending: false });
+
+    document.getElementById("loading").style.display = "none";
 
     if (error) {
-      showError("Database Error", error.message);
-      return false;
+        console.error(error);
+
+        document.getElementById("documentGrid").innerHTML =
+            `<div class="notice error">
+                Could not load documents.
+                <br>
+                ${escapeHtml(error.message)}
+            </div>`;
+
+        return;
     }
 
-    documents = data || [];
-    return true;
-  } catch (err) {
-    showError("Network / Connection Error", err.message || "Failed to reach Supabase");
-    return false;
-  }
+    allDocuments = data || [];
+    displayDocuments(allDocuments);
 }
 
-async function home() {
-  document.getElementById("app").innerHTML = `
-    <section class="hero">
-      <h1>Document Archive</h1>
-      <p>Search, create, and explore documents.</p>
-      <div class="search">
-        <input id="searchBox" placeholder="Search documents..." oninput="searchDocuments()">
-        <button onclick="searchDocuments()">Search</button>
-      </div>
-    </section>
-    <section>
-      <div class="section-title">
-        <h2>Documents</h2>
-        <span class="muted" id="documentCount"></span>
-      </div>
-      <div id="documentList"></div>
-    </section>
-  `;
+/* =========================================================
+   DISPLAY DOCUMENTS
+   ========================================================= */
 
-  const ok = await loadDocuments();
-  if (ok) searchDocuments();
+function displayDocuments(documents) {
+    const grid = document.getElementById("documentGrid");
+    const empty = document.getElementById("empty");
+
+    grid.innerHTML = "";
+
+    if (!documents.length) {
+        empty.style.display = "block";
+        return;
+    }
+
+    empty.style.display = "none";
+
+    documents.forEach(doc => {
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        card.innerHTML = `
+            <h2>${escapeHtml(doc.title || "Untitled")}</h2>
+
+            <p>
+                ${escapeHtml(doc.description || "No description.")}
+            </p>
+
+            <div class="meta">
+                By ${escapeHtml(doc.author || "Unknown")}
+                · ${formatDate(doc.created_at)}
+            </div>
+
+            <div class="card-actions">
+                <button
+                    class="btn btn-primary"
+                    onclick="viewDocument(${doc.id})"
+                >
+                    View
+                </button>
+
+                <button
+                    class="btn btn-secondary"
+                    onclick="startEdit(${doc.id})"
+                >
+                    Edit
+                </button>
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
 }
 
-function searchDocuments() {
-  const search = (document.getElementById("searchBox")?.value || "").toLowerCase().trim();
-  const results = documents.filter(doc => {
-    return (
-      (doc.title || "").toLowerCase().includes(search) ||
-      (doc.description || "").toLowerCase().includes(search) ||
-      (doc.author || "").toLowerCase().includes(search) ||
-      (doc.content || "").replace(/<[^>]*>/g, "").toLowerCase().includes(search)
-    );
-  });
+/* =========================================================
+   SEARCH
+   ========================================================= */
 
-  const list = document.getElementById("documentList");
-  if (!list) return;
+function filterDocuments() {
+    const search =
+        document.getElementById("search")
+        .value
+        .toLowerCase()
+        .trim();
 
-  document.getElementById("documentCount").textContent =
-    results.length + " document" + (results.length === 1 ? "" : "s");
+    if (!search) {
+        displayDocuments(allDocuments);
+        return;
+    }
 
-  if (results.length === 0) {
-    list.innerHTML = `
-      <div class="empty">
-        <h3>No documents found</h3>
-        <p>Try another search or create a new document.</p>
-      </div>
-    `;
-    return;
-  }
+    const filtered = allDocuments.filter(doc => {
+        return (
+            (doc.title || "").toLowerCase().includes(search) ||
+            (doc.description || "").toLowerCase().includes(search) ||
+            (doc.author || "").toLowerCase().includes(search) ||
+            (doc.content || "").toLowerCase().includes(search)
+        );
+    });
 
-  list.innerHTML = `
-    <div class="grid">
-      ${results.map(doc => `
-        <article class="card">
-          <h3>📄 ${escapeHTML(doc.title)}</h3>
-          <p>${escapeHTML(doc.description || "No description.")}</p>
-          <div class="card-meta">
-            ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
-            Updated ${formatDate(doc.updated)}
-          </div>
-          <button class="small-btn" onclick="readDocument('${doc.id}')">Read</button>
-        </article>
-      `).join("")}
-    </div>
-  `;
+    displayDocuments(filtered);
 }
 
-function createDocument(existingID = null) {
-  const existing = documents.find(d => d.id === existingID);
-  document.getElementById("app").innerHTML = `
-    <div class="editor-container">
-      <h2>${existing ? "Edit Document" : "Create Document"}</h2>
-      <div class="field">
-        <label>Title</label>
-        <input id="title" maxlength="150" value="${existing ? escapeAttribute(existing.title) : ""}" placeholder="Document title">
-      </div>
-      <div class="field">
-        <label>Description</label>
-        <textarea id="description" maxlength="500" placeholder="What is this document about?">${existing ? escapeHTML(existing.description || "") : ""}</textarea>
-      </div>
-      <div class="field">
-        <label>Author</label>
-        <input id="author" maxlength="100" value="${existing ? escapeAttribute(existing.author || "") : ""}" placeholder="Your name or Anonymous">
-      </div>
-      <div class="toolbar">
-        <button onclick="format('bold')"><b>B</b></button>
-        <button onclick="format('italic')"><i>I</i></button>
-        <button onclick="format('underline')"><u>U</u></button>
-        <button onclick="format('formatBlock','h2')">H2</button>
-        <button onclick="format('formatBlock','h3')">H3</button>
-        <button onclick="format('insertUnorderedList')">• List</button>
-        <button onclick="format('insertOrderedList')">1. List</button>
-        <button onclick="format('justifyLeft')">Left</button>
-        <button onclick="format('justifyCenter')">Center</button>
-        <button onclick="addLink()">🔗 Link</button>
-        <button onclick="addImage()">🖼️ Image</button>
-        <button onclick="format('undo')">↶</button>
-        <button onclick="format('redo')">↷</button>
-      </div>
-      <div id="editor" class="editor" contenteditable="true" spellcheck="true">
-        ${existing ? existing.content : "<p>Start writing here...</p>"}
-      </div>
-      <div class="action-row">
-        <button class="save" onclick="saveDocument('${existingID || ""}')">Save Document</button>
-        <button class="cancel" onclick="home()">Cancel</button>
-      </div>
-    </div>
-  `;
+/* =========================================================
+   CREATE DOCUMENT
+   ========================================================= */
+
+function openCreate() {
+    document.getElementById("createTitle").value = "";
+    document.getElementById("createDescription").value = "";
+    document.getElementById("createAuthor").value = "";
+    document.getElementById("createContent").value = "";
+    document.getElementById("createError").textContent = "";
+
+    document
+        .getElementById("createModal")
+        .classList.add("show");
 }
 
-function format(command, value = null) {
-  document.getElementById("editor").focus();
-  document.execCommand(command, false, value);
+async function createDocument() {
+    const title =
+        document.getElementById("createTitle").value.trim();
+
+    const description =
+        document.getElementById("createDescription").value.trim();
+
+    const author =
+        document.getElementById("createAuthor").value.trim();
+
+    const content =
+        document.getElementById("createContent").value.trim();
+
+    const errorBox =
+        document.getElementById("createError");
+
+    errorBox.textContent = "";
+
+    if (!title) {
+        errorBox.textContent =
+            "Please enter a title.";
+        return;
+    }
+
+    if (!content) {
+        errorBox.textContent =
+            "Please enter some content.";
+        return;
+    }
+
+    const { data, error } =
+        await supabaseClient.rpc(
+            "create_document",
+            {
+                p_title: title,
+                p_description: description,
+                p_author: author,
+                p_content: content
+            }
+        );
+
+    if (error) {
+        console.error(error);
+        errorBox.textContent = error.message;
+        return;
+    }
+
+    closeModals();
+
+    document.getElementById("newCode").textContent =
+        data.edit_code;
+
+    document
+        .getElementById("codeModal")
+        .classList.add("show");
+
+    await loadDocuments();
 }
 
-function addLink() {
-  const url = prompt("Enter the website URL:");
-  if (url) format("createLink", url);
+/* =========================================================
+   VIEW DOCUMENT
+   ========================================================= */
+
+function viewDocument(id) {
+    const doc =
+        allDocuments.find(d => d.id === id);
+
+    if (!doc) return;
+
+    selectedDocument = doc;
+
+    document.getElementById("viewTitle").textContent =
+        doc.title || "Untitled";
+
+    document.getElementById("viewMeta").textContent =
+        `By ${doc.author || "Unknown"} · ${formatDate(doc.created_at)}`;
+
+    document.getElementById("viewContent").textContent =
+        doc.content || "";
+
+    document
+        .getElementById("viewModal")
+        .classList.add("show");
 }
 
-function addImage() {
-  const url = prompt("Paste an image URL:");
-  if (url) format("insertImage", url);
+function openEditFromViewer() {
+    if (!selectedDocument) return;
+
+    closeModals();
+    startEdit(selectedDocument.id);
 }
 
-async function saveDocument(id) {
-  if (!supabase) {
-    alert("Not connected to Supabase");
-    return;
-  }
+/* =========================================================
+   EDIT DOCUMENT
+   ========================================================= */
 
-  const title = document.getElementById("title").value.trim();
-  const description = document.getElementById("description").value.trim();
-  const author = document.getElementById("author").value.trim() || "Anonymous";
-  const content = document.getElementById("editor").innerHTML;
+function startEdit(id) {
+    const doc =
+        allDocuments.find(d => d.id === id);
 
-  if (!title) {
-    alert("Please enter a title.");
-    return;
-  }
+    if (!doc) return;
 
-  const now = Date.now();
+    selectedDocument = doc;
 
-  try {
-    if (id) {
-      const { error } = await supabase
-        .from("documents")
-        .update({ title, description, author, content, updated: now })
-        .eq("id", id);
+    document.getElementById("editId").value =
+        doc.id;
 
-      if (error) throw error;
+    document.getElementById("editCode").value =
+        "";
+
+    document.getElementById("editTitle").value =
+        doc.title || "";
+
+    document.getElementById("editDescription").value =
+        doc.description || "";
+
+    document.getElementById("editAuthor").value =
+        doc.author || "";
+
+    document.getElementById("editContent").value =
+        doc.content || "";
+
+    document.getElementById("editError").textContent =
+        "";
+
+    document
+        .getElementById("editModal")
+        .classList.add("show");
+}
+
+async function saveEdit() {
+    const id =
+        Number(document.getElementById("editId").value);
+
+    const code =
+        document.getElementById("editCode").value.trim();
+
+    const title =
+        document.getElementById("editTitle").value.trim();
+
+    const description =
+        document.getElementById("editDescription").value.trim();
+
+    const author =
+        document.getElementById("editAuthor").value.trim();
+
+    const content =
+        document.getElementById("editContent").value;
+
+    const errorBox =
+        document.getElementById("editError");
+
+    errorBox.textContent = "";
+
+    if (!/^\d{8}$/.test(code)) {
+        errorBox.textContent =
+            "The edit code must be exactly 8 digits.";
+        return;
+    }
+
+    const { data, error } =
+        await supabaseClient.rpc(
+            "update_document_with_code",
+            {
+                p_id: id,
+                p_edit_code: code,
+                p_title: title,
+                p_description: description,
+                p_author: author,
+                p_content: content
+            }
+        );
+
+    if (error) {
+        console.error(error);
+
+        errorBox.textContent =
+            "Invalid edit code or an error occurred.";
+
+        return;
+    }
+
+    closeModals();
+
+    alert("Document updated successfully.");
+
+    await loadDocuments();
+}
+
+/* =========================================================
+   ADMIN
+   ========================================================= */
+
+function openAdmin() {
+    document.getElementById("adminCode").value = "";
+    document.getElementById("adminMessage").textContent = "";
+
+    document
+        .getElementById("adminModal")
+        .classList.add("show");
+}
+
+async function loginAdmin() {
+    const code =
+        document.getElementById("adminCode").value.trim();
+
+    if (!/^\d{8}$/.test(code)) {
+        document.getElementById("adminMessage").innerHTML =
+            `<div class="error">
+                Enter the 8-digit admin code.
+            </div>`;
+
+        return;
+    }
+
+    const { data, error } =
+        await supabaseClient.rpc(
+            "admin_delete_document",
+            {
+                p_id: -1,
+                p_admin_code: code
+            }
+        );
+
+    if (error || data !== true) {
+        document.getElementById("adminMessage").innerHTML =
+            `<div class="error">
+                Incorrect admin code.
+            </div>`;
+
+        return;
+    }
+
+    closeModals();
+    showAdminDashboard();
+}
+
+function showAdminDashboard() {
+    const box =
+        document.getElementById("adminDocuments");
+
+    box.innerHTML = "";
+
+    if (!allDocuments.length) {
+        box.innerHTML =
+            `<div class="empty">
+                No documents exist.
+            </div>`;
     } else {
-      const newId = Date.now().toString() + Math.random().toString(36).substring(2);
-      const { error } = await supabase
-        .from("documents")
-        .insert({
-          id: newId,
-          title,
-          description,
-          author,
-          content,
-          created: now,
-          updated: now
-        });
+        allDocuments.forEach(doc => {
+            const item =
+                document.createElement("div");
 
-      if (error) throw error;
+            item.className = "card";
+            item.style.marginBottom = "12px";
+
+            item.innerHTML = `
+                <strong>
+                    ${escapeHtml(doc.title || "Untitled")}
+                </strong>
+
+                <div class="meta">
+                    By ${escapeHtml(doc.author || "Unknown")}
+                </div>
+
+                <div class="card-actions">
+                    <button
+                        class="btn btn-danger"
+                        onclick="adminDelete(${doc.id})"
+                    >
+                        Delete
+                    </button>
+                </div>
+            `;
+
+            box.appendChild(item);
+        });
     }
 
-    alert("Document saved!");
-    home();
-  } catch (err) {
-    alert("Save failed: " + (err.message || err));
-  }
+    document
+        .getElementById("adminDashboardModal")
+        .classList.add("show");
 }
 
-function readDocument(id) {
-  const doc = documents.find(d => d.id === id);
-  if (!doc) {
-    alert("Document not found.");
-    return;
-  }
-  document.getElementById("app").innerHTML = `
-    <article class="reader">
-      <button class="cancel" onclick="home()">← Back</button>
-      <h1>${escapeHTML(doc.title)}</h1>
-      <div class="reader-description">${escapeHTML(doc.description || "")}</div>
-      <div class="card-meta">
-        ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
-        Updated ${formatDate(doc.updated)}
-      </div>
-      <hr>
-      <div class="reader-content">${doc.content}</div>
-    </article>
-  `;
+async function adminDelete(id) {
+    if (!confirm(
+        "Are you sure you want to permanently delete this document?"
+    )) {
+        return;
+    }
+
+    const code =
+        prompt("Enter the admin code again:");
+
+    if (!code) return;
+
+    const { data, error } =
+        await supabaseClient.rpc(
+            "admin_delete_document",
+            {
+                p_id: id,
+                p_admin_code: code.trim()
+            }
+        );
+
+    if (error || data !== true) {
+        alert("Incorrect admin code.");
+        return;
+    }
+
+    alert("Document deleted.");
+
+    await loadDocuments();
+    showAdminDashboard();
 }
 
-function adminLogin() {
-  document.body.insertAdjacentHTML("beforeend", `
-    <div class="modal-bg" id="adminModal">
-      <div class="modal">
-        <h2>🔐 Admin Panel</h2>
-        <p class="muted">Enter the 8-digit administrator code.</p>
-        <input id="adminCodeInput" type="password" inputmode="numeric" maxlength="8" placeholder="8-digit code">
-        <div class="modal-actions">
-          <button class="cancel" onclick="closeAdmin()">Cancel</button>
-          <button class="save" onclick="checkAdmin()">Login</button>
-        </div>
-      </div>
-    </div>
-  `);
-  document.getElementById("adminCodeInput").focus();
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+function toggleDarkMode() {
+    document.body.classList.toggle("dark");
+
+    const dark =
+        document.body.classList.contains("dark");
+
+    localStorage.setItem(
+        "documentArchiveDark",
+        dark ? "true" : "false"
+    );
 }
 
-function checkAdmin() {
-  const code = document.getElementById("adminCodeInput").value;
-  if (code === ADMIN_CODE) {
-    closeAdmin();
-    adminPanel();
-  } else {
-    alert("Incorrect admin code.");
-  }
+if (
+    localStorage.getItem("documentArchiveDark")
+    === "true"
+) {
+    document.body.classList.add("dark");
 }
 
-function closeAdmin() {
-  const modal = document.getElementById("adminModal");
-  if (modal) modal.remove();
+/* =========================================================
+   CLOSE MODALS
+   ========================================================= */
+
+function closeModals() {
+    document
+        .querySelectorAll(".modal-bg")
+        .forEach(modal => {
+            modal.classList.remove("show");
+        });
 }
 
-async function adminPanel() {
-  await loadDocuments();
-  document.getElementById("app").innerHTML = `
-    <div>
-      <div class="section-title">
-        <div>
-          <h2>Admin Panel</h2>
-          <span class="muted">Manage all documents</span>
-        </div>
-        <button class="cancel" onclick="home()">Exit</button>
-      </div>
-      ${
-        documents.length === 0
-        ? `<div class="empty"><h3>No documents</h3><p>There aren't any documents yet.</p></div>`
-        : `<div class="grid">
-            ${documents.map(doc => `
-              <article class="card">
-                <h3>📄 ${escapeHTML(doc.title)}</h3>
-                <p>${escapeHTML(doc.description || "No description.")}</p>
-                <div class="card-meta">
-                  ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
-                  Updated ${formatDate(doc.updated)}
-                </div>
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="small-btn" onclick="readDocument('${doc.id}')">Read</button>
-                  <button class="small-btn" onclick="createDocument('${doc.id}')">Edit</button>
-                  <button class="small-btn danger" onclick="deleteDocument('${doc.id}')">Delete</button>
-                </div>
-              </article>
-            `).join("")}
-          </div>`
-      }
-    </div>
-  `;
-}
+document.querySelectorAll(".modal-bg").forEach(bg => {
+    bg.addEventListener("click", function(e) {
+        if (e.target === bg) {
+            bg.classList.remove("show");
+        }
+    });
+});
 
-async function deleteDocument(id) {
-  const doc = documents.find(d => d.id === id);
-  if (!doc) return;
-  if (!confirm(`Delete "${doc.title}"? This cannot be undone.`)) return;
-
-  try {
-    const { error } = await supabase.from("documents").delete().eq("id", id);
-    if (error) throw error;
-    adminPanel();
-  } catch (err) {
-    alert("Delete failed: " + (err.message || err));
-  }
-}
-
-function toggleTheme() {
-  document.body.classList.toggle("dark");
-  const dark = document.body.classList.contains("dark");
-  localStorage.setItem("document_archive_theme", dark ? "dark" : "light");
-  document.getElementById("themeButton").textContent = dark ? "☀️" : "🌙";
-}
+/* =========================================================
+   HELPERS
+   ========================================================= */
 
 function formatDate(date) {
-  return new Date(date).toLocaleDateString(undefined, {
-    year: "numeric", month: "short", day: "numeric"
-  });
+    if (!date) return "";
+
+    return new Date(date).toLocaleDateString(
+        undefined,
+        {
+            year: "numeric",
+            month: "short",
+            day: "numeric"
+        }
+    );
 }
 
-function escapeHTML(text) {
-  const div = document.createElement("div");
-  div.textContent = text || "";
-  return div.innerHTML;
+function escapeHtml(text) {
+    const div =
+        document.createElement("div");
+
+    div.textContent = text ?? "";
+
+    return div.innerHTML;
 }
 
-function escapeAttribute(text) {
-  return escapeHTML(text).replace(/"/g, "&quot;");
-}
+/* =========================================================
+   START
+   ========================================================= */
 
-// Theme
-if (localStorage.getItem("document_archive_theme") === "dark") {
-  document.body.classList.add("dark");
-  document.getElementById("themeButton").textContent = "☀️";
-}
-
-// Start the app
-if (supabase) {
-  home();
-}
+loadDocuments();
 </script>
+
 </body>
 </html>
+```
