@@ -110,6 +110,10 @@ main { max-width: 1100px; margin: auto; padding: 40px 22px 80px; }
   text-align: center; padding: 50px; background: var(--card);
   border: 1px dashed var(--border); border-radius: 12px; color: var(--muted);
 }
+.error-box {
+  text-align: center; padding: 60px 20px; color: #d64545; max-width: 600px; margin: 40px auto;
+  background: #fff5f5; border: 1px solid #fecaca; border-radius: 12px;
+}
 @media(max-width:700px) {
   header { height: auto; padding: 14px; flex-wrap: wrap; gap: 10px; }
   .nav { flex-wrap: wrap; }
@@ -138,62 +142,59 @@ main { max-width: 1100px; margin: auto; padding: 40px 22px 80px; }
 </main>
 
 <script>
-/* ==============================
-   SUPABASE SETUP
-============================== */
 const SUPABASE_URL = "https://nssrxrtbkhebaaupzlba.supabase.co";
 const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5zc3J4cnRia2hlYmFhdXB6bGJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyNTY5NjEsImV4cCI6MjEwMjgzMjk2MX0.wmr1aUHGtZLhRgDPv7GcJrPmc6HkIBmnjqTW6y6p8Xs";
 
 let supabase = null;
+let documents = [];
+const ADMIN_CODE = "58310472";
 
-try {
-  if (window.supabase && window.supabase.createClient) {
-    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } else if (window.supabase) {
-    const { createClient } = window.supabase;
-    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  } else {
-    throw new Error("Supabase library did not load");
-  }
-} catch (err) {
-  console.error(err);
+function showError(title, message) {
   document.getElementById("app").innerHTML = `
-    <div style="text-align:center; padding:80px 20px; color:#d64545;">
-      <h2>Could not load Supabase</h2>
-      <p>${err.message}</p>
-      <p>Please check your internet connection and try again.</p>
+    <div class="error-box">
+      <h2>${title}</h2>
+      <p>${message}</p>
+      <p style="margin-top:20px; font-size:14px; color:#666;">
+        If this keeps happening, the Supabase project may be paused or the table is not set up correctly.
+      </p>
     </div>
   `;
 }
 
-/* ==============================
-   SETTINGS
-============================== */
-const ADMIN_CODE = "58310472";
-let documents = [];
-
-/* ==============================
-   LOAD FROM SUPABASE
-============================== */
-async function loadDocuments() {
-  if (!supabase) return;
-  const { data, error } = await supabase
-    .from("documents")
-    .select("*")
-    .order("updated", { ascending: false });
-
-  if (error) {
-    console.error("Load error:", error);
-    alert("Could not load documents: " + error.message);
-    documents = [];
-    return;
+try {
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } else if (window.supabase && window.supabase.createClient) {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  } else {
+    throw new Error("Supabase library did not load from the internet");
   }
-  documents = data || [];
+} catch (err) {
+  showError("Could not connect to Supabase", err.message);
 }
 
-/* ==============================
-   HOME
-============================== */
+async function loadDocuments() {
+  if (!supabase) return false;
+
+  try {
+    const { data, error } = await supabase
+      .from("documents")
+      .select("*")
+      .order("updated", { ascending: false });
+
+    if (error) {
+      showError("Database Error", error.message);
+      return false;
+    }
+
+    documents = data || [];
+    return true;
+  } catch (err) {
+    showError("Network / Connection Error", err.message || "Failed to reach Supabase");
+    return false;
+  }
+}
+
 async function home() {
   document.getElementById("app").innerHTML = `
     <section class="hero">
@@ -212,15 +213,13 @@ async function home() {
       <div id="documentList"></div>
     </section>
   `;
-  await loadDocuments();
-  searchDocuments();
+
+  const ok = await loadDocuments();
+  if (ok) searchDocuments();
 }
 
-/* ==============================
-   SEARCH
-============================== */
 function searchDocuments() {
-  const search = document.getElementById("searchBox")?.value.toLowerCase().trim() || "";
+  const search = (document.getElementById("searchBox")?.value || "").toLowerCase().trim();
   const results = documents.filter(doc => {
     return (
       (doc.title || "").toLowerCase().includes(search) ||
@@ -229,11 +228,12 @@ function searchDocuments() {
       (doc.content || "").replace(/<[^>]*>/g, "").toLowerCase().includes(search)
     );
   });
+
   const list = document.getElementById("documentList");
   if (!list) return;
 
   document.getElementById("documentCount").textContent =
-    `${results.length} document${results.length === 1 ? "" : "s"}`;
+    results.length + " document" + (results.length === 1 ? "" : "s");
 
   if (results.length === 0) {
     list.innerHTML = `
@@ -252,7 +252,7 @@ function searchDocuments() {
           <h3>📄 ${escapeHTML(doc.title)}</h3>
           <p>${escapeHTML(doc.description || "No description.")}</p>
           <div class="card-meta">
-            ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+            ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
             Updated ${formatDate(doc.updated)}
           </div>
           <button class="small-btn" onclick="readDocument('${doc.id}')">Read</button>
@@ -262,9 +262,6 @@ function searchDocuments() {
   `;
 }
 
-/* ==============================
-   CREATE / EDIT
-============================== */
 function createDocument(existingID = null) {
   const existing = documents.find(d => d.id === existingID);
   document.getElementById("app").innerHTML = `
@@ -276,11 +273,11 @@ function createDocument(existingID = null) {
       </div>
       <div class="field">
         <label>Description</label>
-        <textarea id="description" maxlength="500" placeholder="What is this document about?">${existing ? escapeHTML(existing.description) : ""}</textarea>
+        <textarea id="description" maxlength="500" placeholder="What is this document about?">${existing ? escapeHTML(existing.description || "") : ""}</textarea>
       </div>
       <div class="field">
         <label>Author</label>
-        <input id="author" maxlength="100" value="${existing ? escapeAttribute(existing.author) : ""}" placeholder="Your name or Anonymous">
+        <input id="author" maxlength="100" value="${existing ? escapeAttribute(existing.author || "") : ""}" placeholder="Your name or Anonymous">
       </div>
       <div class="toolbar">
         <button onclick="format('bold')"><b>B</b></button>
@@ -315,22 +312,17 @@ function format(command, value = null) {
 
 function addLink() {
   const url = prompt("Enter the website URL:");
-  if (!url) return;
-  format("createLink", url);
+  if (url) format("createLink", url);
 }
 
 function addImage() {
   const url = prompt("Paste an image URL:");
-  if (!url) return;
-  format("insertImage", url);
+  if (url) format("insertImage", url);
 }
 
-/* ==============================
-   SAVE
-============================== */
 async function saveDocument(id) {
   if (!supabase) {
-    alert("Supabase is not connected");
+    alert("Not connected to Supabase");
     return;
   }
 
@@ -346,44 +338,38 @@ async function saveDocument(id) {
 
   const now = Date.now();
 
-  if (id) {
-    const { error } = await supabase
-      .from("documents")
-      .update({ title, description, author, content, updated: now })
-      .eq("id", id);
+  try {
+    if (id) {
+      const { error } = await supabase
+        .from("documents")
+        .update({ title, description, author, content, updated: now })
+        .eq("id", id);
 
-    if (error) {
-      alert("Save failed: " + error.message);
-      return;
+      if (error) throw error;
+    } else {
+      const newId = Date.now().toString() + Math.random().toString(36).substring(2);
+      const { error } = await supabase
+        .from("documents")
+        .insert({
+          id: newId,
+          title,
+          description,
+          author,
+          content,
+          created: now,
+          updated: now
+        });
+
+      if (error) throw error;
     }
-  } else {
-    const newId = Date.now().toString() + Math.random().toString(36).substring(2);
 
-    const { error } = await supabase
-      .from("documents")
-      .insert({
-        id: newId,
-        title,
-        description,
-        author,
-        content,
-        created: now,
-        updated: now
-      });
-
-    if (error) {
-      alert("Save failed: " + error.message);
-      return;
-    }
+    alert("Document saved!");
+    home();
+  } catch (err) {
+    alert("Save failed: " + (err.message || err));
   }
-
-  alert("Document saved!");
-  home();
 }
 
-/* ==============================
-   READ
-============================== */
 function readDocument(id) {
   const doc = documents.find(d => d.id === id);
   if (!doc) {
@@ -394,9 +380,9 @@ function readDocument(id) {
     <article class="reader">
       <button class="cancel" onclick="home()">← Back</button>
       <h1>${escapeHTML(doc.title)}</h1>
-      <div class="reader-description">${escapeHTML(doc.description)}</div>
+      <div class="reader-description">${escapeHTML(doc.description || "")}</div>
       <div class="card-meta">
-        ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+        ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
         Updated ${formatDate(doc.updated)}
       </div>
       <hr>
@@ -405,9 +391,6 @@ function readDocument(id) {
   `;
 }
 
-/* ==============================
-   ADMIN
-============================== */
 function adminLogin() {
   document.body.insertAdjacentHTML("beforeend", `
     <div class="modal-bg" id="adminModal">
@@ -460,7 +443,7 @@ async function adminPanel() {
                 <h3>📄 ${escapeHTML(doc.title)}</h3>
                 <p>${escapeHTML(doc.description || "No description.")}</p>
                 <div class="card-meta">
-                  ${doc.author ? `By ${escapeHTML(doc.author)} · ` : ""}
+                  ${doc.author ? "By " + escapeHTML(doc.author) + " · " : ""}
                   Updated ${formatDate(doc.updated)}
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -479,19 +462,17 @@ async function adminPanel() {
 async function deleteDocument(id) {
   const doc = documents.find(d => d.id === id);
   if (!doc) return;
-  if (confirm(`Delete "${doc.title}"? This cannot be undone.`)) {
+  if (!confirm(`Delete "${doc.title}"? This cannot be undone.`)) return;
+
+  try {
     const { error } = await supabase.from("documents").delete().eq("id", id);
-    if (error) {
-      alert("Delete failed: " + error.message);
-      return;
-    }
+    if (error) throw error;
     adminPanel();
+  } catch (err) {
+    alert("Delete failed: " + (err.message || err));
   }
 }
 
-/* ==============================
-   THEME
-============================== */
 function toggleTheme() {
   document.body.classList.toggle("dark");
   const dark = document.body.classList.contains("dark");
@@ -499,35 +480,31 @@ function toggleTheme() {
   document.getElementById("themeButton").textContent = dark ? "☀️" : "🌙";
 }
 
-/* ==============================
-   HELPERS
-============================== */
 function formatDate(date) {
   return new Date(date).toLocaleDateString(undefined, {
     year: "numeric", month: "short", day: "numeric"
   });
 }
+
 function escapeHTML(text) {
   const div = document.createElement("div");
   div.textContent = text || "";
   return div.innerHTML;
 }
+
 function escapeAttribute(text) {
   return escapeHTML(text).replace(/"/g, "&quot;");
 }
 
-/* ==============================
-   START
-============================== */
+// Theme
 if (localStorage.getItem("document_archive_theme") === "dark") {
   document.body.classList.add("dark");
   document.getElementById("themeButton").textContent = "☀️";
 }
 
+// Start the app
 if (supabase) {
   home();
-} else {
-  // already showed error message
 }
 </script>
 </body>
